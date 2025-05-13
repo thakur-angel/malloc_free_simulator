@@ -20,7 +20,7 @@ int main() {
 
     // vminfo(); /* uncomment this to see the contents of the image. */
 
-    void *ptr = vmalloc(16); /* this should look for a 48-byte block. */
+    void *ptr = vmalloc(16); /* this should look for a 32-byte block. */
     struct block_header *hdr =
         (struct block_header *)((char *)ptr - sizeof(struct block_header));
 
