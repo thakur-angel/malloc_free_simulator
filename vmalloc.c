@@ -98,6 +98,6 @@ void *vmalloc(size_t size) {
         set_bit(&next->size_status, 1, 1);
     }
 
-    return ptr+sizeof(struct block_header);
+    return (void *)((char*)ptr + sizeof(struct block_header));
 }
 
