@@ -11,9 +11,9 @@
  */
 #include <limits.h>
 
-static size_t get_size(size_t size){
-    return size & ~0xF;
-}
+//static size_t get_size(size_t size){
+//    return size & ~0xF;
+//}
 
 static void set_bit(size_t *x, int bit_index, int value){
     if(value == 1){
@@ -39,7 +39,7 @@ void *vmalloc(size_t size) {
     struct block_header *ptr = NULL;
     
     while(it->size_status != VM_ENDMARK){
-        current_size = get_size(it->size_status);
+        current_size = BLKSZ(it);
         allocation_status = it->size_status & 1;
         if(allocation_status == 1){
             it = (struct block_header *)((char *)it + current_size);
@@ -64,7 +64,7 @@ void *vmalloc(size_t size) {
     if(smallest_diff == INT_MAX){
         return NULL;
     }
-    current_size = get_size(ptr->size_status);
+    current_size = BLKSZ(ptr);
     //block split if needed
     if(current_size - size >= 16){
         int padding = 0;
@@ -80,21 +80,23 @@ void *vmalloc(size_t size) {
         set_bit(&ptr->size_status, 1, alloc_status_prev);
         set_bit(&new_block->size_status, 0, 0);
         set_bit(&new_block->size_status, 1, 1);
+       
         //add footer
         struct block_footer *footer = (struct block_footer *)((char *)new_block + new_block->size_status - 8);
         footer->size = new_block->size_status;
-        struct block_header *new_next = (struct block_header *)((char *)new_block + get_size(new_block->size_status));
+        struct block_header *new_next = (struct block_header *)((char *)new_block + BLKSZ(new_block));
         if(new_next->size_status != VM_ENDMARK){
-            struct block_header *next = (struct block_header *)((char *)new_block + get_size(new_block->size_status));
+            struct block_header *next = (struct block_header *)((char *)new_block + BLKSZ(new_block));
             set_bit(&next->size_status, 1, 0);
         }
     }
     //end block split
-    struct block_header *new_next = (struct block_header *)((char *)ptr + get_size(ptr->size_status));
+    struct block_header *new_next = (struct block_header *)((char *)ptr + BLKSZ(ptr));
     if(new_next->size_status != VM_ENDMARK){
-        struct block_header *next = (struct block_header *)((char *)ptr +get_size(ptr->size_status));
+        struct block_header *next = (struct block_header *)((char *)ptr + BLKSZ(ptr));
         set_bit(&next->size_status, 1, 1);
     }
+
     return ptr+sizeof(struct block_header);
 }
 
