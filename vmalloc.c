@@ -12,7 +12,7 @@
 #include <limits.h>
 
 static size_t get_size(size_t size){
-    return size % ~0xF;
+    return size & ~0xF;
 }
 
 static void set_bit(size_t *x, int bit_index, int value){
@@ -40,11 +40,13 @@ void *vmalloc(size_t size) {
     
     while(it->size_status != VM_ENDMARK){
         current_size = get_size(it->size_status);
-        allocation_status = current_size & 1;
+        allocation_status = it->size_status & 1;
         if(allocation_status == 1){
+            it = (struct block_header *)((char *)it + current_size);
             continue;
         }
         if(size > current_size){
+            it = (struct block_header *)((char *)it + current_size);
             continue;
         }
         current_diff = current_size - size;
@@ -54,7 +56,7 @@ void *vmalloc(size_t size) {
             break;
         }
         else if(current_diff < smallest_diff){
-            current_diff = smallest_diff;
+            smallest_diff = current_diff;
             ptr = it;
         }
         it = (struct block_header *)((char *)it + current_size);
@@ -93,6 +95,6 @@ void *vmalloc(size_t size) {
         struct block_header *next = (struct block_header *)((char *)ptr +get_size(ptr->size_status));
         set_bit(&next->size_status, 1, 1);
     }
-    return ptr;
+    return ptr+sizeof(struct block_header);
 }
 
