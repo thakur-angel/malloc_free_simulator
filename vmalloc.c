@@ -51,7 +51,7 @@ void *vmalloc(size_t size) {
             it = (struct block_header *)((char *)it + current_size);
             continue;
         }
-        if(size > current_size){
+        if(total_size > current_size){
             it = (struct block_header *)((char *)it + current_size);
             continue;
         }
@@ -84,12 +84,11 @@ void *vmalloc(size_t size) {
        
         //add footer
         struct block_footer *footer = (struct block_footer *)((char *)new_block + new_block->size_status - 8);
-        footer->size = BLKSZ(new_block);
         struct block_header *new_next = (struct block_header *)((char *)new_block + BLKSZ(new_block));
         if(new_next->size_status != VM_ENDMARK){
-            struct block_header *next = (struct block_header *)((char *)new_block + BLKSZ(new_block));
-            set_bit(&next->size_status, 1, 0);
+            set_bit(&new_next->size_status, 1, 0);
         }
+        footer->size = (size_t) (current_size-total_size);
     }
     //end block split
     struct block_header *new_next = (struct block_header *)((char *)ptr + BLKSZ(ptr));
