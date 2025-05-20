@@ -23,7 +23,7 @@ static int get_bit(size_t x, int bit_index){
     return (x >> bit_index) & 1; 
 }
 static size_t get_size(size_t size){
-    return size % ~0xF;
+    return size & ~0xF;
 }
 
 void vmfree(void *ptr) {
@@ -70,7 +70,7 @@ void vmfree(void *ptr) {
         ptr_header = prev_header;
     }
     //make sure that footer is added and that next block indicates that previous is free
-    struct block_footer *new_footer = (struct block_footer *)((char *)ptr_header + get_size(ptr_header->size_status) - sizeof(struct block_footer*));
+    struct block_footer *new_footer = (struct block_footer *)((char *)ptr_header + get_size(ptr_header->size_status) - sizeof(struct block_footer));
     new_footer->size = get_size(ptr_header->size_status);
     struct block_header *post_coal_next = (struct block_header *)((char *)ptr_header + get_size(ptr_header->size_status));
     set_bit(&post_coal_next->size_status, 1, 0);
