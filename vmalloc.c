@@ -31,6 +31,15 @@ void *vmalloc(size_t size) {
     if(heapstart == NULL){
         return NULL;
     }
+
+    int alligned_size = (size + 8)%16 + (16-(size+8)%16);
+    if((size+8)%16 != 0){
+        size = alligned_size; 
+    }
+    else{
+        size += 8;
+    }
+
     struct block_header *it = heapstart;
     int smallest_diff = INT_MAX;
     int current_diff;
@@ -71,7 +80,7 @@ void *vmalloc(size_t size) {
         if((current_size - size)%16 != 0){
             padding = (current_size - size)%16;
         }
-        int size_of_original = 8+size+padding;
+        int size_of_original = size+padding;
         struct block_header *new_block = (struct block_header *)((char *)ptr + size_of_original);
         new_block->size_status = (size_t) (current_size-size_of_original);
         int alloc_status_prev = (ptr->size_status >> 1) & 1;
