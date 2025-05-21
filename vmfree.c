@@ -43,39 +43,31 @@ void vmfree(void *ptr) {
     }
     int merged_size = 0;
     if(prev_header == NULL && next_header == NULL){
-        //ptr_header->size_status &= ~VM_BUSY;
-        //size_t ptr_prev_alloc = ptr_header->size_status & VM_PREVBUSY;
         ptr_header->size_status &= ~VM_BUSY;
     }
     else if(prev_header != NULL && next_header == NULL){       
         merged_size = BLKSZ(prev_header) + BLKSZ(ptr_header);
         size_t prev_prev_alloc = prev_header->size_status & VM_PREVBUSY;
-        //prev_header->size_status = (size_t) merged_size;
-        prev_header->size_status = merged_size | prev_prev_alloc;
+        prev_header->size_status = (merged_size | prev_prev_alloc) & ~VM_BUSY;
         ptr_header = prev_header;
     }
     else if(prev_header == NULL && next_header != NULL){
         merged_size = BLKSZ(next_header) + BLKSZ(ptr_header);
         size_t ptr_prev_alloc = ptr_header->size_status & VM_PREVBUSY;
-        ptr_header->size_status = merged_size | ptr_prev_alloc; 
-        //ptr_header->size_status |= VM_PREVBUSY;
-        next_header = ptr_header;
+        ptr_header->size_status = (merged_size | ptr_prev_alloc) & ~VM_BUSY; 
     }
     else{
         merged_size = BLKSZ(prev_header) + BLKSZ(ptr_header) + BLKSZ(next_header);
         size_t prev_prev_alloc = prev_header->size_status & VM_PREVBUSY;
-        prev_header->size_status = merged_size | prev_prev_alloc;
-        //prev_header->size_status |= VM_PREVBUSY;
+        prev_header->size_status = (merged_size | prev_prev_alloc) & ~VM_BUSY;
         ptr_header = prev_header;
     }
     //make sure that footer is added and that next block indicates that previous is free
-    ptr_header->size_status &= ~VM_BUSY;
+    //ptr_header->size_status &= ~VM_BUSY;
     struct block_footer *new_footer = (struct block_footer *)((char *)ptr_header + BLKSZ(ptr_header) - sizeof(struct block_footer));
     new_footer->size = BLKSZ(ptr_header);
     struct block_header *post_coal_next = (struct block_header *)((char *)ptr_header + BLKSZ(ptr_header));
     if(post_coal_next->size_status != VM_ENDMARK){
         post_coal_next->size_status &= ~VM_PREVBUSY;
     }
-    //make sure freed block is indicated as such
-    //ptr_header->size_status &= ~VM_BUSY;
 }
