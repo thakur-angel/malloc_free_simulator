@@ -58,7 +58,7 @@ void vmfree(void *ptr) {
         merged_size = BLKSZ(next_header) + BLKSZ(ptr_header);
         //int ptr_prev_alloc = get_bit(ptr_header->size_status, 1);
         ptr_header->size_status = (size_t) merged_size; 
-        ptr_header->size_status |= VMPREVBUSY;
+        ptr_header->size_status |= VM_PREVBUSY;
         //set_bit(&ptr_header->size_status, 1, ptr_prev_alloc);
         next_header = ptr_header;
     }
