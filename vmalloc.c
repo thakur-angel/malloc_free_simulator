@@ -51,6 +51,10 @@ void *vmalloc(size_t size) {
         if(current_diff == 0){
             ptr = it;
             ptr->size_status = (size_t) total_size | VM_BUSY;
+            struct block_header *next = (struct block_header *)((char *)ptr + BLKSZ(ptr));
+            if(next->size_status != VM_ENDMARK){
+                next->size_status |= VM_PREVBUSY;
+            }
             return (void *)((char *)ptr + sizeof(struct block_header));
         }
         else if(current_diff < smallest_diff){
@@ -63,8 +67,11 @@ void *vmalloc(size_t size) {
         return NULL;
     }
     current_size = BLKSZ(ptr);
+    printf("%d",current_size);
+    printf("%d", total_size);
     //block split if needed
-    if(current_size - total_size >= 16){
+    if(current_size > total_size){
+        printf("%s","split");
         struct block_header *new_block = (struct block_header *)((char *)ptr + total_size);
         new_block->size_status = (size_t) ((current_size - total_size)) | VM_PREVBUSY;
         ptr->size_status = (size_t) ((total_size) | VM_BUSY);
@@ -79,7 +86,8 @@ void *vmalloc(size_t size) {
         footer->size = (size_t) (current_size-total_size);
     }
     //end block split 
-     else{   
+     else{
+        printf("%s","not split");
         ptr->size_status = (size_t) ((total_size) | VM_BUSY); 
         ptr->size_status = (size_t) (ptr->size_status | VM_PREVBUSY);
         struct block_header *ptr_next = (struct block_header *)((char *)ptr + BLKSZ(ptr));
