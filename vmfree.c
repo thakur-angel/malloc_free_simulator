@@ -44,7 +44,8 @@ void vmfree(void *ptr) {
     int merged_size = 0;
     if(prev_header == NULL && next_header == NULL){
         //ptr_header->size_status &= ~VM_BUSY;
-        ptr_header->size_status &= ~VM_PREVBUSY;
+        //size_t ptr_prev_alloc = ptr_header->size_status & VM_PREVBUSY;
+        ptr_header->size_status &= ~VM_BUSY;
     }
     else if(prev_header != NULL && next_header == NULL){       
         merged_size = BLKSZ(prev_header) + BLKSZ(ptr_header);
