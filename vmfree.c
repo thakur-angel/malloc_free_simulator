@@ -69,6 +69,7 @@ void vmfree(void *ptr) {
         ptr_header = prev_header;
     }
     //make sure that footer is added and that next block indicates that previous is free
+    ptr_header->size_status &= ~VM_BUSY;
     struct block_footer *new_footer = (struct block_footer *)((char *)ptr_header + BLKSZ(ptr_header) - sizeof(struct block_footer));
     new_footer->size = BLKSZ(ptr_header);
     struct block_header *post_coal_next = (struct block_header *)((char *)ptr_header + BLKSZ(ptr_header));
@@ -76,5 +77,5 @@ void vmfree(void *ptr) {
         post_coal_next->size_status &= ~VM_PREVBUSY;
     }
     //make sure freed block is indicated as such
-    ptr_header->size_status &= ~VM_BUSY;
+    //ptr_header->size_status &= ~VM_BUSY;
 }
