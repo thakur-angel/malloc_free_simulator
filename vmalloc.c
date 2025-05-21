@@ -39,7 +39,7 @@ void *vmalloc(size_t size) {
     while(it->size_status != VM_ENDMARK){
         current_size = BLKSZ(it);
         allocation_status = it->size_status & VM_BUSY;
-        if(!allocation_status){
+        if(allocation_status){
             it = (struct block_header *)((char *)it + current_size);
             continue;
         }
