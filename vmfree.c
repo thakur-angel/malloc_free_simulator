@@ -49,21 +49,24 @@ void vmfree(void *ptr) {
         merged_size = BLKSZ(prev_header) + BLKSZ(ptr_header);
         int prev_prev_alloc = get_bit(prev_header->size_status, 1);
         prev_header->size_status = (size_t) merged_size;
-        set_bit(&prev_header->size_status, 1, prev_prev_alloc);
+        prev_header->size_status = prev_header->size_status & ~VMBUSY;
+        //set_bit(&prev_header->size_status, 1, prev_prev_alloc);
         ptr_header = prev_header;
     }
     else if(prev_header == NULL && next_header != NULL){
         merged_size = BLKSZ(next_header) + BLKSZ(ptr_header);
         int ptr_prev_alloc = get_bit(ptr_header->size_status, 1);
         ptr_header->size_status = (size_t) merged_size; 
-        set_bit(&ptr_header->size_status, 1, ptr_prev_alloc);
+        ptr_header->size_status = ptr_header->size_status & ~VMBUSY;
+        //set_bit(&ptr_header->size_status, 1, ptr_prev_alloc);
         next_header = ptr_header;
     }
     else{
         merged_size = BLKSZ(prev_header) + BLKSZ(ptr_header) + BLKSZ(next_header);
         int prev_prev_alloc = get_bit(prev_header->size_status, 1);
         prev_header->size_status = (size_t) merged_size;
-        set_bit(&prev_header->size_status, 1, prev_prev_alloc);
+        prev_header->size_status = prev_header->size_status & ~VMBUSY;
+        //set_bit(&prev_header->size_status, 1, prev_prev_alloc);
         ptr_header = prev_header;
     }
     //make sure that footer is added and that next block indicates that previous is free
