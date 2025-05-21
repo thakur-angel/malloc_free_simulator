@@ -22,9 +22,6 @@ static void set_bit(size_t *x, int bit_index, int value){
 static int get_bit(size_t x, int bit_index){
     return (x >> bit_index) & 1; 
 }
-static size_t get_size(size_t size){
-    return size & ~0xF;
-}
 
 void vmfree(void *ptr) {
     if(ptr == NULL){
@@ -38,9 +35,9 @@ void vmfree(void *ptr) {
     struct block_header *prev_header = NULL;
     if(ptr_header != heapstart && get_bit(ptr_header->size_status, 1) == 0){
         prev_footer = (struct block_footer *)((char *)ptr_header - sizeof(struct block_footer));
-        prev_header = (struct block_header *)((char *)prev_footer - get_size(prev_footer->size));
+        prev_header = (struct block_header *)((char *)prev_footer - prev_footer->size);
     }
-    struct block_header *next_header = (struct block_header *)((char *)ptr_header + get_size(ptr_header->size_status));
+    struct block_header *next_header = (struct block_header *)((char *)ptr_header + BLKSZ(ptr_header));
     if(next_header->size_status == VM_ENDMARK || get_bit(next_header->size_status, 0) == 1){
         next_header = NULL;
     }
@@ -49,30 +46,30 @@ void vmfree(void *ptr) {
         set_bit(&ptr_header->size_status, 0, 0);
     }
     else if(prev_header != NULL && next_header == NULL){       
-        merged_size = get_size(prev_header->size_status) + get_size(ptr_header->size_status);
+        merged_size = BLKSZ(prev_header) + BLKSZ(ptr_header);
         int prev_prev_alloc = get_bit(prev_header->size_status, 1);
         prev_header->size_status = (size_t) merged_size;
         set_bit(&prev_header->size_status, 1, prev_prev_alloc);
         ptr_header = prev_header;
     }
     else if(prev_header == NULL && next_header != NULL){
-        merged_size = get_size(next_header->size_status) + get_size(ptr_header->size_status);
+        merged_size = BLKSZ(next_header) + BLKSZ(ptr_header);
         int ptr_prev_alloc = get_bit(ptr_header->size_status, 1);
         ptr_header->size_status = (size_t) merged_size; 
         set_bit(&ptr_header->size_status, 1, ptr_prev_alloc);
         next_header = ptr_header;
     }
     else{
-        merged_size = get_size(prev_header->size_status) + get_size(ptr_header->size_status) + get_size(next_header->size_status);
+        merged_size = BLKSZ(prev_header) + BLKSZ(ptr_header) + BLKSZ(next_header);
         int prev_prev_alloc = get_bit(prev_header->size_status, 1);
         prev_header->size_status = (size_t) merged_size;
         set_bit(&prev_header->size_status, 1, prev_prev_alloc);
         ptr_header = prev_header;
     }
     //make sure that footer is added and that next block indicates that previous is free
-    struct block_footer *new_footer = (struct block_footer *)((char *)ptr_header + get_size(ptr_header->size_status) - sizeof(struct block_footer));
-    new_footer->size = get_size(ptr_header->size_status);
-    struct block_header *post_coal_next = (struct block_header *)((char *)ptr_header + get_size(ptr_header->size_status));
+    struct block_footer *new_footer = (struct block_footer *)((char *)ptr_header + BLKSZ(ptr_header) - sizeof(struct block_footer));
+    new_footer->size = BLKSZ(ptr_header);
+    struct block_header *post_coal_next = (struct block_header *)((char *)ptr_header + BLKSZ(ptr_header));
     set_bit(&post_coal_next->size_status, 1, 0);
     //make sure freed block is indicated as such
     set_bit(&ptr_header->size_status, 0, 0);
