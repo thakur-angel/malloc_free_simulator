@@ -63,12 +63,13 @@ void *vmalloc(size_t size) {
         return NULL;
     }
     current_size = BLKSZ(ptr);
-    ptr->size_status = (size_t) ((total_size & VM_BLKSZMASK) | VM_BUSY);
     //block split if needed
     if(current_size - total_size >= 16){
         struct block_header *new_block = (struct block_header *)((char *)ptr + total_size);
-        new_block->size_status = (size_t) ((current_size - total_size) & VM_BLKSZMASK) | VM_PREVBUSY;
-       
+        new_block->size_status = (size_t) ((current_size - total_size)) | VM_PREVBUSY;
+        ptr->size_status = (size_t) ((total_size) | VM_BUSY);
+        ptr->size_status = (size_t) (ptr->size_status | VM_PREVBUSY);
+
         //add footer
         struct block_footer *footer = (struct block_footer *)((char *)new_block + BLKSZ(new_block) -sizeof(struct block_footer));
         struct block_header *new_next = (struct block_header *)((char *)new_block + BLKSZ(new_block));
@@ -77,8 +78,10 @@ void *vmalloc(size_t size) {
         }
         footer->size = (size_t) (current_size-total_size);
     }
-    //end block split
-    else{
+    //end block split 
+     else{   
+        ptr->size_status = (size_t) ((total_size) | VM_BUSY); 
+        ptr->size_status = (size_t) (ptr->size_status | VM_PREVBUSY);
         struct block_header *ptr_next = (struct block_header *)((char *)ptr + BLKSZ(ptr));
         if(ptr_next->size_status != VM_ENDMARK){
             ptr_next->size_status = (size_t) (ptr_next->size_status | VM_PREVBUSY);
