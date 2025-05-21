@@ -1,5 +1,6 @@
 #include "vm.h"
 #include "vmlib.h"
+#include "stdio.h"
 
 /**
  * Allocate a memory block with the given minimum size on the simulated heap.
@@ -46,9 +47,6 @@ void *vmalloc(size_t size) {
     
     while(it->size_status != VM_ENDMARK){
         current_size = BLKSZ(it);
-        if(current_size == 0){
-            break;
-        }
         allocation_status = it->size_status & 1;
         if(allocation_status == 1){
             it = (struct block_header *)((char *)it + current_size);
@@ -81,7 +79,7 @@ void *vmalloc(size_t size) {
         new_block->size_status = (size_t) (current_size - total_size) | VM_PREVBUSY;
        
         //add footer
-        struct block_footer *footer = (struct block_footer *)((char *)new_block + new_block->size_status - 8);
+        struct block_footer *footer = (struct block_footer *)((char *)new_block + BLKSZ(new_block) -sizeof(struct block_footer));
         struct block_header *new_next = (struct block_header *)((char *)new_block + BLKSZ(new_block));
         if(new_next->size_status != VM_ENDMARK){
             new_next->size_status = (size_t) (new_next->size_status & (~VM_PREVBUSY));
