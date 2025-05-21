@@ -10,19 +10,6 @@
  * If ptr is NULL, no operation is performed.
  */
 
-static void set_bit(size_t *x, int bit_index, int value){
-    if(value == 1){
-        *x |= (1 << bit_index);
-    }
-    else{
-        *x &= ~(1 << bit_index);
-    }
-}
-
-static int get_bit(size_t x, int bit_index){
-    return (x >> bit_index) & 1; 
-}
-
 void vmfree(void *ptr) {
     if(ptr == NULL){
         return;
@@ -33,12 +20,12 @@ void vmfree(void *ptr) {
     }
     struct block_footer *prev_footer = NULL;
     struct block_header *prev_header = NULL;
-    if(ptr_header != heapstart && get_bit(ptr_header->size_status, 1) == 0){
+    if((ptr_header->size_status & VM_PREVBUSY) == 0){
         prev_footer = (struct block_footer *)((char *)ptr_header - sizeof(struct block_footer));
         prev_header = (struct block_header *)((char *)prev_footer - prev_footer->size);
     }
     struct block_header *next_header = (struct block_header *)((char *)ptr_header + BLKSZ(ptr_header));
-    if(next_header->size_status == VM_ENDMARK || get_bit(next_header->size_status, 0) == 1){
+    if(next_header->size_status == VM_ENDMARK || (next_header->size_status & VM_PREVBUSY) != 0){
         next_header = NULL;
     }
     int merged_size = 0;
