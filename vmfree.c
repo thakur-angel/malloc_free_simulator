@@ -21,9 +21,9 @@ void vmfree(void *ptr) {
     struct block_footer *prev_footer = NULL;
     struct block_header *prev_header = NULL;
     int prev_free = 0;
-    if((ptr_header->size_status & VM_PREVBUSY) == 0){
+    if(ptr_header->size_status != VM_ENDMARK && !(ptr_header->size_status & VM_PREVBUSY)){
         prev_footer = (struct block_footer *)((char *)ptr_header - sizeof(struct block_footer));
-        prev_header = (struct block_header *)((char *)prev_footer - prev_footer->size);
+        prev_header = (struct block_header *)((char *)ptr_header - prev_footer->size);
         prev_free = 1;
     }
     struct block_header *next_header = (struct block_header *)((char *)ptr_header + BLKSZ(ptr_header));
