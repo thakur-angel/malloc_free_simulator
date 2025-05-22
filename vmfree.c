@@ -27,9 +27,9 @@ void vmfree(void *ptr) {
         prev_free = 1;
     }
     struct block_header *next_header = (struct block_header *)((char *)ptr_header + BLKSZ(ptr_header));
-    int next_free = 0;
+    int next_free = 1;
     if(next_header->size_status == VM_ENDMARK || (next_header->size_status & VM_BUSY) != 0){
-        next_free = 1;
+        next_free = 0;
     }
     int merged_size = 0;
     //no merge
